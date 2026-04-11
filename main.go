@@ -3,6 +3,7 @@ package main
 import (
 	"task-manage-back/config"
 	"task-manage-back/handlers"
+	"task-manage-back/middleware" 
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,18 +13,24 @@ func main() {
 
 	r := gin.Default()
 
-	r.POST("/boards", handlers.CreateBoard)
-	r.GET("/boards", handlers.GetBoards)
-	r.GET("/boards/:id", handlers.GetBoardByID)
-	r.PUT("/boards/:id", handlers.UpdateBoard)
-	r.DELETE("/boards/:id", handlers.DeleteBoard)
+	r.POST("/register", handlers.Register)
+	r.POST("/login", handlers.Login)
 
-	r.POST("/tasks", handlers.CreateTask)
-	r.GET("/tasks", handlers.GetTasks)
-	r.GET("/tasks/:id", handlers.GetTaskByID)
-	r.PUT("/tasks/:id", handlers.UpdateTask)
-	r.DELETE("/tasks/:id", handlers.DeleteTask)
+	protected := r.Group("/")
+	protected.Use(middleware.AuthMiddleware())
+	{
+		protected.POST("/boards", handlers.CreateBoard)
+		protected.GET("/boards", handlers.GetBoards)
+		protected.GET("/boards/:id", handlers.GetBoardByID)
+		protected.PUT("/boards/:id", handlers.UpdateBoard)
+		protected.DELETE("/boards/:id", handlers.DeleteBoard)
 
-	// Запуск сервера
+		protected.POST("/tasks", handlers.CreateTask)
+		protected.GET("/tasks", handlers.GetTasks)
+		protected.GET("/tasks/:id", handlers.GetTaskByID)
+		protected.PUT("/tasks/:id", handlers.UpdateTask)
+		protected.DELETE("/tasks/:id", handlers.DeleteTask)
+	}
+
 	r.Run(":8080")
 }

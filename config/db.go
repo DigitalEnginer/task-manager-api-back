@@ -17,7 +17,7 @@ func ConnectDatabase() {
 		log.Fatal("Ошибка подключения к БД: ", err)
 	}
 
-	err = database.AutoMigrate(&models.Board{}, &models.Task{})
+	err = database.AutoMigrate(&models.User{}, &models.Board{}, &models.Task{})
 	if err != nil {
 		log.Fatal("Ошибка миграции: ", err)
 	}
